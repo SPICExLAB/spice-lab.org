@@ -1,8 +1,8 @@
 /* HiT project page. All numbers are from the paper and its supplementary material. */
 
-// ---- links: fill these in when the paper and the code are public; empty = the button shows "soon"
+// ---- links: fill in the code link when the code is public; empty = the button shows "soon"
 const LINKS = {
-  arxiv: '',   // e.g. 'https://arxiv.org/abs/xxxx.xxxxx'
+  arxiv: 'https://arxiv.org/abs/2611.36562',
   code: '',    // e.g. 'https://github.com/...'
 };
 
