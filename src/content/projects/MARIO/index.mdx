@@ -79,6 +79,34 @@ We further improve long-term performance through a sensor-fusion framework that 
   <strong>Trajectory.</strong> Left: the egocentric RGB stream of an Aria Everyday Activities recording (loc1_script1_seq6_rec1, 128 s, 53 m of walking around an apartment). Right: the top-down trajectory integrated from MARIO's velocity estimates (orange), drawn against the ground truth (black) as the person moves. The model was trained on Nymeria only and is run here without fine-tuning; it ends the sequence with 0.51 m ATE and 2.9% drift. The camera is shown for context only and is never an input to the model.
 </p>
 
+<h3 id="nymeria-trajectories">Nymeria trajectory replays</h3>
+
+Follow the ground-truth path and the MARIO estimate on three recordings at 60× speed. Each view uses a fixed scale. The dimensions below give the width and depth of the ground-truth route.
+
+<details open style={{marginBottom:'0.75rem'}}>
+<summary style={{cursor:'pointer', padding:'0.5rem 0', fontWeight:600}}>Compact route · 6 × 8 m</summary>
+<video aria-label="Compact route, ground truth and MARIO trajectory estimates" controls muted loop playsInline preload="none" width="960" height="540" poster="/images/MARIO/trajectory-08hc68.jpg" style={{display:'block', boxSizing:'border-box', width:'100%', height:'auto', borderRadius:'8px', border:'1px solid #ddd'}}>
+  <source src="/videos/MARIO/trajectory-08hc68.mp4" type="video/mp4" />
+</video>
+<small>Nymeria recording 08hc68, activity 4.</small>
+</details>
+
+<details style={{marginBottom:'0.75rem'}}>
+<summary style={{cursor:'pointer', padding:'0.5rem 0', fontWeight:600}}>Mid-range route · 38 × 21 m</summary>
+<video aria-label="Mid-range route, ground truth and MARIO trajectory estimates" controls muted loop playsInline preload="none" width="960" height="540" poster="/images/MARIO/trajectory-iv3aw1.jpg" style={{display:'block', boxSizing:'border-box', width:'100%', height:'auto', borderRadius:'8px', border:'1px solid #ddd'}}>
+  <source src="/videos/MARIO/trajectory-iv3aw1.mp4" type="video/mp4" />
+</video>
+<small>Nymeria recording iv3aw1, activity 1.</small>
+</details>
+
+<details style={{marginBottom:'0.75rem'}}>
+<summary style={{cursor:'pointer', padding:'0.5rem 0', fontWeight:600}}>Wide route · 103 × 67 m</summary>
+<video aria-label="Wide route, ground truth and MARIO trajectory estimates" controls muted loop playsInline preload="none" width="960" height="540" poster="/images/MARIO/trajectory-82ye18.jpg" style={{display:'block', boxSizing:'border-box', width:'100%', height:'auto', borderRadius:'8px', border:'1px solid #ddd'}}>
+  <source src="/videos/MARIO/trajectory-82ye18.mp4" type="video/mp4" />
+</video>
+<small>Nymeria recording 82ye18, activity 1.</small>
+</details>
+
 <div style={{marginBottom:'0.75rem'}}>
 <video controls muted loop playsInline preload="metadata" style={{display:'block', boxSizing:'border-box', width:'100%', borderRadius:'8px', border:'1px solid #ddd', background:'#000'}}>
   <source src="/videos/MARIO/pose.mp4" type="video/mp4" />
