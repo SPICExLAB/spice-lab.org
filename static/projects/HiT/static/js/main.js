@@ -78,44 +78,30 @@ function hover(svg) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const at = s => esc(s);
 
-// ---- robustness demo: clips + dumbbell chart (Supplementary H: IMUPoser P9-P10, watch + pocket phone + earbuds, models trained on
+// ---- robustness demo: dumbbell chart under the frame-by-frame replay (posevid.js follows the same tabs) (Supplementary H: IMUPoser P9-P10, watch + pocket phone + earbuds, models trained on
 // P1-P8; ProbIP reads both watches and the earbuds and starts from the ground-truth pose; mean MPJPE over the 34 test recordings)
 const TESTS = {
   calib: {
-    clips: [['Walking', 'calib_walking'], ['Lower body', 'calib_lowerbody']],
-    note: 'Each clip plays the same recording twice: first with calibrated inputs, then with every device turned on the body and a random world heading. Columns: MobilePoser, IMU4D, HiT and the ground truth (ProbIP is in the chart only).',
     a: 'Calibrated', b: 'Without calibration',
     rows: [['MobilePoser', 7.31, 23.41], ['ProbIP', 9.11, 23.55], ['IMU4D', 7.21, 15.82], ['HiT (ours)', 5.50, 5.55]],
     foot: 'Across MobilePoser\'s twelve device combinations, removing calibration raises its error from 8.15 to 23.14 cm; on DIP-IMU, remounting raises IMU4D\'s from 8.78 to 25.97 cm while HiT goes from 7.82 to 7.88 cm.',
   },
   place: {
-    clips: [['Waving', 'place_waving']],
-    note: 'The same signals in both halves: a left watch, a right-pocket phone and the earbuds. In the second half the baselines are told the watch is on the right wrist and the phone in the left pocket (in the chart, ProbIP gets its two wrists swapped). HiT takes no placement label, so its output does not change. Columns: MobilePoser, IMU4D, HiT and the ground truth.',
     a: 'Correct placement label', b: 'Wrong placement label',
     rows: [['MobilePoser', 7.31, 16.83], ['ProbIP', 9.11, 22.45], ['IMU4D', 7.21, 9.16], ['HiT (ours)', 5.50, 5.50]],
     foot: 'HiT is placement-free: it infers the body segment of every sensor itself.',
   },
 };
-let test = 'calib', clip = 0;
+let test = 'calib';
 function setTest(t) {
-  test = t; clip = 0;
+  test = t;
   $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.test === t)));
   const T = TESTS[t];
-  $('#clipChips').innerHTML = T.clips.length > 1 ? T.clips.map((c, i) => `<button class="chip" aria-pressed="${i === 0}" data-i="${i}">${c[0]}</button>`).join('') : '';
-  $('#demoNote').textContent = T.note;
   $('#legA').textContent = T.a; $('#legB').textContent = T.b;
   $('#dumbNote').textContent = T.foot;
-  setClip(0); drawDumbbell();
-}
-function setClip(i) {
-  clip = i;
-  $$('#clipChips .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
-  const v = $('#demoVideo'), name = TESTS[test].clips[i][1];
-  v.poster = `static/video/${name}.jpg`; v.src = `static/video/${name}.mp4`;
-  if (!reduce) v.play().catch(() => {}); else v.controls = true;
+  drawDumbbell();
 }
 $$('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => setTest(b.dataset.test)));
-$('#clipChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) setClip(+b.dataset.i); });
 
 function drawDumbbell() {
   const T = TESTS[test], el = $('#dumbbell');

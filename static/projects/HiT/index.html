@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="static/img/lab/icon.png">
-<link rel="stylesheet" href="static/css/style.css?v=20261205">
+<link rel="stylesheet" href="static/css/style.css?v=20261205b">
 </head>
 <body>
 <header class="lab-header" id="labHeader">
@@ -143,34 +143,13 @@
       <button role="tab" aria-selected="true" data-test="calib">Remove calibration</button>
       <button role="tab" aria-selected="false" data-test="place">Wrong placement label</button>
     </div>
-    <div class="demo">
-      <div class="demo-media">
-        <div class="clip-chips" id="clipChips"></div>
-        <div class="video-card tight">
-          <video id="demoVideo" muted loop playsinline autoplay preload="metadata"></video>
-        </div>
-        <p class="note" id="demoNote"></p>
-      </div>
-      <div class="demo-side">
-        <h3 id="dumbTitle">Mean error over the 34 test recordings</h3>
-        <div id="dumbbell" class="chart" role="img"></div>
-        <div class="legend" aria-hidden="true">
-          <span><i class="dot hollow"></i><span id="legA">Calibrated</span></span>
-          <span><i class="dot solid"></i><span id="legB">Without calibration</span></span>
-        </div>
-        <p class="note" id="dumbNote"></p>
-      </div>
-    </div>
     <div class="pose3d" id="pose3d">
       <div class="p3-head">
-        <div>
-          <h3>Test recordings, frame by frame</h3>
-          <p class="note">The number under each body is its error in the frame on screen (MPJPE, cm). Drag the timeline to scrub.</p>
-        </div>
+        <p class="note">The number under each body is its error in the frame on screen (MPJPE, cm). Drag the timeline to scrub.</p>
         <div class="p3-controls">
           <div class="seg" role="group" aria-label="Inputs">
-            <button type="button" data-set="cal" aria-pressed="true">Calibrated</button>
-            <button type="button" data-set="uncal" aria-pressed="false">Without calibration</button>
+            <button type="button" aria-pressed="true">Calibrated</button>
+            <button type="button" aria-pressed="false">Without calibration</button>
           </div>
           <label class="sel"><span class="sr">Recording</span><select id="p3Rec" aria-label="Recording"></select></label>
         </div>
@@ -188,6 +167,15 @@
         <span class="p3-clock" id="p3Clock">0.0 s</span>
       </div>
       <p class="note" id="p3Note"></p>
+    </div>
+    <div class="demo-side" id="dumbPanel">
+      <h3 id="dumbTitle">Mean error over the 34 test recordings</h3>
+      <div id="dumbbell" class="chart" role="img"></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot hollow"></i><span id="legA">Calibrated</span></span>
+        <span><i class="dot solid"></i><span id="legB">Without calibration</span></span>
+      </div>
+      <p class="note" id="dumbNote"></p>
     </div>
   </div>
 </section>
@@ -303,8 +291,8 @@
   <p>Northwestern University &nbsp;&middot;&nbsp; HiT: Human Inertial Transformer</p>
 </footer>
 
-<script src="static/js/main.js?v=20261205"></script>
+<script src="static/js/main.js?v=20261205b"></script>
 <script src="static/js/captions.js?v=20261205"></script>
-<script src="static/js/posevid.js"></script>
+<script src="static/js/posevid.js?v=20261205b"></script>
 </body>
 </html>

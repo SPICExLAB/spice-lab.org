@@ -1,36 +1,41 @@
-/* Pose demo: SMPL renders of IMUPoser test recordings (paper Fig. 4 and three more) for MobilePoser, ProbIP, IMU4D, HiT and
-   the ground truth, one video per recording and input setting (hit_site/web_render.py), with the stored per-frame MPJPE
-   under each body and an error timeline that seeks the video. Nothing runs a model in the browser. */
+/* Pose demo ("Wear it any way"): SMPL renders of IMUPoser test recordings for MobilePoser, ProbIP, IMU4D, HiT and the ground
+   truth, one video per recording and input setting (hit_site/web_render.py), with the stored per-frame MPJPE under each body and
+   an error timeline that seeks the video. Two tests, switched by the section's tabs (index.json "tests"):
+     calib  calibrated vs. without calibration (paper Fig. 4 and three more recordings)
+     place  correct vs. wrong placement label, same signals (the six recordings of Fig. 10; web_export_place.py)
+   Nothing runs a model in the browser. */
 (() => {
   const root = document.getElementById('pose3d');
   if (!root) return;
   const $ = s => root.querySelector(s);
   const video = $('#p3Video'), labelsEl = $('#p3Labels'), recSel = $('#p3Rec'), playBtn = $('#p3Play'), track = $('#p3Track'),
-        clock = $('#p3Clock'), note = $('#p3Note');
+        clock = $('#p3Clock'), note = $('#p3Note'), segs = [...root.querySelectorAll('.seg button')];
+  const tabs = [...document.querySelectorAll('#robust .tabs [role=tab]')];
   const still = () => document.documentElement.classList.contains('noanim') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const BASE = 'static/demo/pose/', VID = 'static/video/pose/';
   const COLS = [['MobilePoser', 0], ['ProbIP', 1], ['IMU4D_ft', 2], ['HiT_ft', 3], ['GT', -1]];
-  let meta = null, rec = null, setting = 0, visible = false, raf = 0, wantPlay = !still(), labs = [], head = null, tx = t => t, dragging = false;
+  const WORN = '#ff7012', TOLD = '#db1a61';            // device colours of web_render.py (video_render.DEVICE / TOLD)
+  let meta = null, test = 'calib', rec = null, setting = 0, visible = false, raf = 0, wantPlay = !still(), labs = [], head = null,
+      tx = t => t, dragging = false;
+  const T = () => meta.tests[test];
+  const skey = () => T().settings[setting];
 
   fetch(BASE + 'index.json').then(r => r.json()).then(m => {
     meta = m;
-    m.recordings.forEach((r, i) => {
-      const o = document.createElement('option');
-      o.value = i; o.textContent = `${r.label} · ${r.participant}${r.fig4 ? ' (Fig. 4)' : ''}`;
-      recSel.appendChild(o);
-    });
     labs = COLS.map(([key, mi], i) => {
       const el = document.createElement('div');
       el.className = 'p3-lab' + (mi === 3 ? ' ours' : '') + (mi < 0 ? ' gt' : '');
       el.style.left = `${100 * m.video.col_x[i]}%`;
       el.style.setProperty('--c', m.video.colors[key]);
       const full = mi < 0 ? 'Ground truth' : m.models[mi], short = mi < 0 ? 'GT' : full.replace(' (ours)', '');
-      el.innerHTML = `<span class="nm"><i></i><span class="full">${full}</span><span class="short">${short}</span></span><span class="er">${mi < 0 ? 'devices as worn' : ''}</span>`;
+      el.innerHTML = `<span class="nm"><i></i><span class="full">${full}</span><span class="short">${short}</span></span><span class="er"></span>`;
       labelsEl.appendChild(el);
       return el;
     });
-    load(0, true);
+    const sel = tabs.find(b => b.getAttribute('aria-selected') === 'true');
+    if (sel && meta.tests[sel.dataset.test]) test = sel.dataset.test;
+    setTest(test);
     new IntersectionObserver(es => es.forEach(en => {
       visible = en.isIntersecting;
       if (visible) { if (wantPlay) video.play().catch(() => {}); kick(); } else video.pause();
@@ -38,22 +43,34 @@
     new ResizeObserver(() => drawTrack()).observe(track);
   });
 
+  function setTest(t) {
+    test = t;
+    recSel.innerHTML = '';
+    T().recordings.forEach((r, i) => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = `${r.label} · ${r.participant}${r.fig ? ` (${r.fig})` : ''}`;
+      recSel.appendChild(o);
+    });
+    segs.forEach((b, k) => { b.textContent = T().labels[k]; b.setAttribute('aria-pressed', String(k === setting)); });
+    load(0, true);
+  }
+  tabs.forEach(b => b.addEventListener('click', () => { if (meta && b.dataset.test !== test && meta.tests[b.dataset.test]) setTest(b.dataset.test); }));
+
   const dur = () => (rec ? rec.frames / rec.fps : 1);
-  // before the video has data the poster is on screen: the Fig. 4 frame, else the middle frame (web_render.py)
+  // before the video has data the poster is on screen: the figure frame, else the middle frame (web_render.py)
   const fi = () => (video.readyState < 1 ? (rec.fig_frame ?? Math.floor(rec.frames / 2))
     : Math.max(0, Math.min(rec.frames - 1, Math.floor(video.currentTime * rec.fps + 1e-3))));
 
-  function src(i, s) { const r = meta.recordings[i]; return `${VID}${r.key}__${meta.settings[s]}`; }
-
   function load(i, first) {
-    rec = meta.recordings[i];
+    rec = T().recordings[i];
+    recSel.value = String(i);
     const t0 = first && rec.fig_frame !== null ? (still() ? rec.fig_frame / rec.fps : Math.max(0, rec.fig_frame / rec.fps - 2)) : 0;
     swap(t0);
     drawTrack(); writeNote();
   }
 
   function swap(t) {
-    const base = src(meta.recordings.indexOf(rec), setting);
+    const base = `${VID}${rec.key}__${skey()}`;
     video.poster = base + '.jpg';
     video.src = base + '.mp4';
     video.addEventListener('loadedmetadata', () => {
@@ -61,6 +78,15 @@
       if (wantPlay && visible) video.play().catch(() => {});
       update();
     }, { once: true });
+    gtLabel();
+  }
+
+  function gtLabel() {
+    const told = skey() === 'relabel';
+    labs[4].querySelector('.er').innerHTML = told
+      ? `<i class="sw" style="background:${WORN}"></i>worn <i class="sw" style="background:${TOLD}"></i>told`
+      : `<i class="sw" style="background:${WORN}"></i>devices as worn`;
+    labs[4].title = told ? 'Orange: where the devices are worn. Pink: where the baselines are told they are.' : 'Orange: the devices the models read';
   }
 
   function update() {
@@ -68,7 +94,7 @@
     const f = fi();
     COLS.forEach(([, mi], i) => {
       if (mi < 0) return;
-      const e = rec.mpjpe_cm[`${meta.settings[setting]}/${meta.models[mi]}`][f];
+      const e = rec.mpjpe_cm[`${skey()}/${meta.models[mi]}`][f];
       labs[i].querySelector('.er').innerHTML = `${e.toFixed(1)}<small>cm</small>`;
     });
     const t = video.readyState < 1 ? (f + 0.5) / rec.fps : video.currentTime;
@@ -92,10 +118,10 @@
     if (wantPlay) video.play().catch(() => {}); else video.pause();
   });
 
-  root.querySelectorAll('.seg button').forEach((b, i) => b.addEventListener('click', () => {
-    if (i === setting) return;
+  segs.forEach((b, i) => b.addEventListener('click', () => {
+    if (!meta || i === setting) return;
     setting = i;
-    root.querySelectorAll('.seg button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+    segs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
     swap(video.currentTime);
     drawTrack(); writeNote();
   }));
@@ -106,7 +132,7 @@
     if (!rec) return;
     const W = track.clientWidth, H = track.clientHeight, left = 30, right = 4, top = 8, bottom = 4;
     if (!W) return;
-    const key = m => `${meta.settings[setting]}/${meta.models[m]}`;
+    const key = m => `${skey()}/${meta.models[m]}`;
     let mx = 0;
     for (let m = 0; m < 4; m++) for (const v of rec.mpjpe_cm[key(m)]) mx = Math.max(mx, v);
     const ymax = Math.max(10, Math.ceil(mx / 10) * 10);
@@ -122,9 +148,9 @@
       for (let i = 0; i < e.length; i++) d += `${i ? 'L' : 'M'}${tx((i + 0.5) / rec.fps).toFixed(1)},${y(e[i]).toFixed(1)}`;
       s += `<path d="${d}" fill="none" stroke="${ours ? css('--s3') : css('--neutral')}" stroke-width="${ours ? 2 : 1.1}" stroke-opacity="${ours ? 1 : 0.75}" stroke-linejoin="round"/>`;
     }
-    if (rec.fig_frame !== null) {
+    if (rec.fig_frame !== null && rec.fig) {
       const fx = tx((rec.fig_frame + 0.5) / rec.fps);
-      s += `<path d="M${fx - 5},${top - 8} L${fx + 5},${top - 8} L${fx},${top - 2} Z" fill="${css('--ink2')}"><title>Frame shown in Fig. 4 of the paper</title></path>`;
+      s += `<path d="M${fx - 5},${top - 8} L${fx + 5},${top - 8} L${fx},${top - 2} Z" fill="${css('--ink2')}"><title>Frame shown in ${rec.fig} of the paper</title></path>`;
     }
     s += `<g><line x1="0" x2="0" y1="${top - 2}" y2="${H}" stroke="${css('--ink')}" stroke-width="1.5"/></g></svg>`;
     track.innerHTML = s;
@@ -150,10 +176,20 @@
   });
 
   function writeNote() {
-    const k = meta.settings[setting], r = rec.recording_mean_cm, f = v => v.toFixed(2);
-    note.innerHTML = `Mean over the whole recording: ${meta.models.map(m => `${m.replace(' (ours)', '')} ${m.startsWith('HiT') ? '<b>' + f(r[`${k}/${m}`]) + '</b>' : f(r[`${k}/${m}`])}`).join(', ')} cm. ` +
-      (setting ? 'Without calibration, every device gets a random mounting rotation and a random world heading. ' : '') +
-      'MobilePoser, IMU4D and HiT read the left watch, the right-pocket phone and the earbuds (orange on the ground truth); ' +
-      'ProbIP reads both watches and the earbuds. Stored outputs of the paper’s runs; the triangle on the timeline marks the frame of Fig. 4.';
+    const k = skey(), r = rec.recording_mean_cm, f = v => v.toFixed(2);
+    const means = `Mean over the whole recording: ${meta.models.map(m => `${m.replace(' (ours)', '')} ${m.startsWith('HiT') ? '<b>' + f(r[`${k}/${m}`]) + '</b>' : f(r[`${k}/${m}`])}`).join(', ')} cm. `;
+    const fig = rec.fig ? ` The triangle on the timeline marks the frame of ${rec.fig}.` : '';
+    if (test === 'place') {
+      note.innerHTML = means +
+        (setting ? 'The baselines are told the watch is on the right wrist and the phone in the left pocket (pink on the ground truth); ' +
+          'ProbIP, which reads both watches, gets its two wrists swapped. HiT takes no placement label, so its output does not change. ' : '') +
+        'The signals are the same in both settings: the left watch, the right-pocket phone and the earbuds (orange on the ground truth); ' +
+        'ProbIP reads both watches and the earbuds. Stored outputs of the paper’s runs.' + fig;
+    } else {
+      note.innerHTML = means +
+        (setting ? 'Without calibration, every device gets a random mounting rotation and a random world heading. ' : '') +
+        'MobilePoser, IMU4D and HiT read the left watch, the right-pocket phone and the earbuds (orange on the ground truth); ' +
+        'ProbIP reads both watches and the earbuds. Stored outputs of the paper’s runs.' + fig;
+    }
   }
 })();

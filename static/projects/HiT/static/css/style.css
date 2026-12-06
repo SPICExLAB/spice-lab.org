@@ -97,15 +97,10 @@ h3 { margin: 0 0 .4rem; font-size: 1.1em; line-height: 1.3; }
 .tabs button:hover, .seg button:hover { background-color: #f0f0f0; }
 .tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
 .seg { display: inline-flex; gap: 6px; }
-.chip { all: unset; cursor: pointer; font-size: .85em; padding: 4px 11px; border-radius: 10px; border: 1px solid var(--border); color: var(--ink2); }
-.chip:hover { background-color: #f0f0f0; }
-.chip[aria-pressed="true"] { background: var(--purple); color: #fff; border-color: var(--purple); }
-.btn:focus-visible, .tabs button:focus-visible, .chip:focus-visible, .link-btn:focus-visible, .copy:focus-visible, .hamburger:focus-visible,
+.btn:focus-visible, .tabs button:focus-visible, .link-btn:focus-visible, .copy:focus-visible, .hamburger:focus-visible,
 .lab-nav a:focus-visible, .playbtn:focus-visible, .p3-track:focus-visible, .seg button:focus-visible, .sel select:focus-visible {
   outline: 2px solid var(--purple); outline-offset: 2px; }
-.demo { display: grid; grid-template-columns: 1fr; gap: 20px; }
-.clip-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.demo-side { padding: 16px 18px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.demo-side { margin-top: 20px; padding: 16px 18px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .demo-side h3 { font-size: 1em; }
 #dumbbell { max-width: 480px; margin: 0 auto; }   /* drawn on a 420-unit canvas: keep its text at the size of the other charts */
 .chart { width: 100%; position: relative; }
@@ -154,10 +149,10 @@ h3 { margin: 0 0 .4rem; font-size: 1.1em; line-height: 1.3; }
 .m-val b { color: var(--ink); }
 
 /* ---------------- pose replay */
-.pose3d { margin-top: 2rem; padding: 16px 16px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.pose3d { padding: 16px 16px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .p3-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; }
 .p3-head h3 { margin-bottom: 2px; }
-.p3-head .note { margin-top: 0; }
+.p3-head .note { margin: 0; flex: 1 1 280px; }
 .p3-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .sel select { appearance: none; -webkit-appearance: none; font: 15px/1.2 var(--font); color: #000; cursor: pointer;
   padding: 7px 32px 7px 12px; border-radius: 10px; border: 1px solid #000; background-color: #fff;
@@ -173,6 +168,8 @@ h3 { margin: 0 0 .4rem; font-size: 1.1em; line-height: 1.3; }
 .p3-lab .er { display: block; font-size: 16px; font-weight: bold; font-variant-numeric: tabular-nums; color: var(--ink); }
 .p3-lab .er small { font-size: 11px; font-weight: normal; color: var(--muted); margin-left: 2px; }
 .p3-lab.gt .er { font-size: 12px; font-weight: normal; color: var(--muted); padding-top: 3px; }
+.p3-lab .er .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.p3-lab .er .sw + .sw, .p3-lab .er .sw ~ .sw { margin-left: 6px; }
 .p3-lab.ours .nm { color: var(--ink); font-weight: bold; }
 .p3-lab .short { display: none; }
 .p3-time { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
